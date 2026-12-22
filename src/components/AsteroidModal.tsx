@@ -5,6 +5,7 @@ import {
   COMPOSITION_PROFILES,
   calculateAsteroidPhysicsMetrics,
 } from '../utils/physics';
+import { OrbitCanvas } from './OrbitCanvas';
 
 export interface AsteroidModalProps {
   asteroid: Asteroid | null;
@@ -203,6 +204,28 @@ export function AsteroidModal({ asteroid, onClose }: AsteroidModalProps) {
                 <dd>{approach?.orbiting_body ?? 'Earth'}</dd>
               </div>
             </dl>
+          </section>
+
+          <section
+            className="modal-section"
+            aria-label="Earth-Moon Proximity Visualization"
+          >
+            <div className="modal-section-header">
+              <h3 className="modal-section-title">
+                Closest Approach Radar (Earth–Moon Scale)
+              </h3>
+              <span className="panel-tag">
+                {physics.missDistanceLunar.toFixed(2)} LD
+              </span>
+            </div>
+
+            <OrbitCanvas
+              asteroidName={asteroid.name}
+              missDistanceLunar={physics.missDistanceLunar}
+              missDistanceKm={physics.missDistanceKm}
+              velocityKmPerSec={physics.velocityKmPerSec}
+              isHazardous={asteroid.is_potentially_hazardous_asteroid}
+            />
           </section>
 
           <section
