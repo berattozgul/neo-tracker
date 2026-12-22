@@ -5,9 +5,9 @@
 
 /**
  * Asteroid spectral/composition classes:
- * - 'C': Carbonaceous — most common (~75%), low density (~1.38–1.7 g/cm³)
+ * - 'C': Carbonaceous — most common (~75%), low density (~1.3 g/cm³)
  * - 'S': Stony / Silicaceous — medium density (~2.7 g/cm³)
- * - 'M': Metallic (Iron-Nickel) — high density (~5.3–7.8 g/cm³)
+ * - 'M': Metallic (Iron-Nickel) — high density (~5.3 g/cm³)
  */
 export type AsteroidCompositionType = 'C' | 'S' | 'M';
 
