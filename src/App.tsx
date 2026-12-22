@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AsteroidModal } from './components/AsteroidModal';
 import { AsteroidTable } from './components/AsteroidTable';
 import {
   ControlBar,
@@ -77,6 +78,7 @@ export function App() {
   const [sortBy, setSortBy] = useState<AsteroidSortOption>('closest');
 
   const [asteroids, setAsteroids] = useState<Asteroid[]>([]);
+  const [selectedAsteroid, setSelectedAsteroid] = useState<Asteroid | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isFallback, setIsFallback] = useState<boolean>(false);
@@ -307,9 +309,16 @@ export function App() {
           totalUnfilteredCount={asteroids.length}
           hazardousOnly={hazardousOnly}
           isLoading={isLoading}
+          selectedAsteroidId={selectedAsteroid?.id ?? null}
+          onSelectAsteroid={setSelectedAsteroid}
           onResetFilters={() => setHazardousOnly(false)}
         />
       </main>
+
+      <AsteroidModal
+        asteroid={selectedAsteroid}
+        onClose={() => setSelectedAsteroid(null)}
+      />
 
       <footer className="observatory-footer">
         <span>Source: NASA NeoWs API (/neo/rest/v1/feed)</span>

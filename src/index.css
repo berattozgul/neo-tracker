@@ -925,3 +925,407 @@ select:disabled {
     display: none;
   }
 }
+
+/* ==========================================================================
+   Interactive Table Rows & Asteroid Detail Modal
+   ========================================================================== */
+
+.neo-row--interactive {
+  cursor: pointer;
+}
+
+.neo-row--interactive:hover .object-name,
+.neo-row--interactive:focus-visible .object-name {
+  color: var(--accent-cyan);
+}
+
+.neo-row--interactive:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: -2px;
+  background: rgba(56, 189, 248, 0.09);
+}
+
+.neo-row--selected {
+  background: rgba(56, 189, 248, 0.11);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  background: rgba(2, 6, 16, 0.78);
+  backdrop-filter: blur(8px);
+  animation: modal-fade-in 160ms ease-out;
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 760px;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background: linear-gradient(180deg, rgba(14, 24, 46, 0.98), rgba(7, 13, 28, 0.98));
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    var(--glow-cyan);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.modal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.modal-id-chip {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.modal-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  display: grid;
+  place-items: center;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.modal-close:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-accent);
+  color: var(--text-primary);
+}
+
+.modal-body {
+  padding: 1.25rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.modal-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.modal-section-title {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.jpl-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-accent);
+  background: var(--accent-cyan-soft);
+  color: var(--accent-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.jpl-link-button:hover {
+  background: rgba(56, 189, 248, 0.24);
+  color: var(--text-primary);
+}
+
+.telemetry-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.telemetry-kv {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: rgba(7, 13, 28, 0.7);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.telemetry-kv dt {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.telemetry-kv dd {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.kv-cyan {
+  color: var(--accent-cyan) !important;
+}
+
+.kv-sub {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+}
+
+.risk-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+.risk-chip--low {
+  color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.risk-chip--moderate {
+  color: var(--accent-cyan);
+  background: var(--accent-cyan-soft);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.risk-chip--elevated {
+  color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+  border-color: rgba(251, 191, 36, 0.38);
+}
+
+.risk-chip--high {
+  color: var(--accent-danger);
+  background: var(--accent-danger-soft);
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+.composition-selector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.composition-option {
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(7, 13, 28, 0.72);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.composition-option:hover {
+  border-color: var(--border-default);
+  background: var(--bg-surface);
+}
+
+.composition-option-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.composition-option-top strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.composition-density {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.composition-option-label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.composition-option--active[data-type='C'] {
+  border-color: var(--comp-c);
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.composition-option--active[data-type='C'] .composition-density {
+  color: var(--comp-c);
+}
+
+.composition-option--active[data-type='S'] {
+  border-color: var(--comp-s);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.composition-option--active[data-type='S'] .composition-density {
+  color: var(--comp-s);
+}
+
+.composition-option--active[data-type='M'] {
+  border-color: var(--comp-m);
+  background: rgba(56, 189, 248, 0.15);
+}
+
+.composition-option--active[data-type='M'] .composition-density {
+  color: var(--comp-m);
+}
+
+.composition-description {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.physics-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.physics-card {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: rgba(12, 21, 40, 0.82);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.physics-card--energy {
+  border-color: rgba(251, 191, 36, 0.36);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(12, 21, 40, 0.9));
+}
+
+.physics-card-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.physics-card-value {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.physics-card--energy .physics-card-value {
+  color: var(--accent-amber);
+}
+
+.physics-card-meta {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.physics-disclaimer {
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.07);
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 720px) {
+  .telemetry-kv-grid,
+  .composition-selector,
+  .physics-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-header,
+  .modal-body {
+    padding: 1rem;
+  }
+}

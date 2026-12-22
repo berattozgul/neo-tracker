@@ -6,6 +6,8 @@ export interface AsteroidTableProps {
   totalUnfilteredCount: number;
   hazardousOnly: boolean;
   isLoading: boolean;
+  selectedAsteroidId?: string | null;
+  onSelectAsteroid: (asteroid: Asteroid) => void;
   onResetFilters?: () => void;
 }
 
@@ -26,6 +28,8 @@ export function AsteroidTable({
   totalUnfilteredCount,
   hazardousOnly,
   isLoading,
+  selectedAsteroidId,
+  onSelectAsteroid,
   onResetFilters,
 }: AsteroidTableProps) {
   if (isLoading) {
@@ -119,26 +123,34 @@ export function AsteroidTable({
                   : Number.NaN;
 
                 const isHazardous = asteroid.is_potentially_hazardous_asteroid;
+                const isSelected = selectedAsteroidId === asteroid.id;
 
                 return (
                   <tr
                     key={`${asteroid.id}-${approach?.epoch_date_close_approach ?? 'na'}`}
-                    className={isHazardous ? 'neo-row--hazardous' : undefined}
+                    className={`neo-row--interactive ${
+                      isHazardous ? 'neo-row--hazardous' : ''
+                    } ${isSelected ? 'neo-row--selected' : ''}`}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Inspect physics and telemetry for ${asteroid.name}`}
+                    onClick={() => onSelectAsteroid(asteroid)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onSelectAsteroid(asteroid);
+                      }
+                    }}
                   >
                     <td>
                       <div className="object-cell">
                         <div className="object-name-row">
-                          <a
-                            href={asteroid.nasa_jpl_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="object-name"
-                            title="Open object record in NASA JPL Small-Body Database"
-                          >
-                            {asteroid.name}
-                          </a>
+                          <span className="object-name">{asteroid.name}</span>
                           {asteroid.is_sentry_object && (
-                            <span className="sentry-chip" title="Monitored by NASA JPL Sentry">
+                            <span
+                              className="sentry-chip"
+                              title="Monitored by NASA JPL Sentry"
+                            >
                               SENTRY
                             </span>
                           )}
@@ -147,7 +159,8 @@ export function AsteroidTable({
                           {approach?.close_approach_date_full ??
                             approach?.close_approach_date ??
                             'Date unavailable'}{' '}
-                          UTC · H {asteroid.absolute_magnitude_h.toFixed(2)}
+                          UTC · H {asteroid.absolute_magnitude_h.toFixed(2)} · Click to
+                          inspect
                         </span>
                       </div>
                     </td>
