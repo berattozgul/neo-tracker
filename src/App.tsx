@@ -152,9 +152,7 @@ export function App() {
 
     if (span < 0) {
       setEndDate(nextStart);
-      setDateWarning(
-        'End date was adjusted to match the new start date.'
-      );
+      setDateWarning('End date was adjusted to match the new start date.');
     } else if (span > MAX_DATE_RANGE_DAYS) {
       setEndDate(addDaysIso(nextStart, MAX_DATE_RANGE_DAYS));
       setDateWarning(
@@ -209,42 +207,61 @@ export function App() {
     });
   }, [asteroids, hazardousOnly, sortBy]);
 
-  const statusPillVariant = isLoading
-    ? 'status-pill--syncing'
+  const statusTone = isLoading
+    ? 'status-indicator--syncing'
     : isFallback
-      ? 'status-pill--warning'
-      : 'status-pill--live';
+      ? 'status-indicator--warning'
+      : 'status-indicator--live';
 
-  const statusPillLabel = isLoading
-    ? 'SYNCING FEED'
+  const statusLabel = isLoading
+    ? 'Syncing Feed'
     : dataSource === 'fallback'
-      ? 'OFFLINE FALLBACK'
+      ? 'Offline Fallback'
       : dataSource === 'cache'
-        ? 'CACHED TELEMETRY'
-        : 'LIVE NASA FEED';
+        ? 'Cached Feed'
+        : 'Live NASA Feed';
 
   return (
     <div className="app-shell">
-      <header className="observatory-header">
-        <div className="brand-group">
-          <div className="brand-emblem" aria-hidden="true">
-            NEO
-          </div>
+      <header className="masthead">
+        <div className="masthead-brand">
+          <svg
+            className="masthead-mark"
+            width="28"
+            height="28"
+            viewBox="0 0 28 28"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="14" cy="14" r="11" stroke="currentColor" strokeOpacity="0.35" strokeDasharray="3 3" />
+            <circle cx="14" cy="14" r="3" fill="currentColor" />
+            <circle cx="21.5" cy="8.5" r="2" fill="#e2a03f" />
+            <line x1="14" y1="1" x2="14" y2="5" stroke="currentColor" strokeOpacity="0.45" />
+            <line x1="14" y1="23" x2="14" y2="27" stroke="currentColor" strokeOpacity="0.45" />
+            <line x1="1" y1="14" x2="5" y2="14" stroke="currentColor" strokeOpacity="0.45" />
+            <line x1="23" y1="14" x2="27" y2="14" stroke="currentColor" strokeOpacity="0.45" />
+          </svg>
           <div>
-            <h1 className="brand-title">NEO Tracker</h1>
-            <p className="brand-subtitle">
-              Real-Time Near-Earth Object Tracking System
+            <div className="masthead-title-row">
+              <h1 className="masthead-title">NEO Tracker</h1>
+              <span className="masthead-code">JPL / NeoWs v1</span>
+            </div>
+            <p className="masthead-subtitle">
+              Near-Earth Object Ephemeris &amp; Close-Approach Physics Monitor
             </p>
           </div>
         </div>
 
-        <div className="telemetry-meta">
-          <span className={`status-pill ${statusPillVariant}`}>
+        <div className="masthead-meta">
+          <div className={`status-indicator ${statusTone}`}>
             <span className="status-dot" aria-hidden="true" />
-            {statusPillLabel}
+            <span>{statusLabel}</span>
+          </div>
+          <span className="masthead-divider" aria-hidden="true">
+            /
           </span>
-          <span className="mono-badge">
-            {startDate} → {endDate}
+          <span className="window-readout">
+            {startDate} — {endDate}
           </span>
         </div>
       </header>
@@ -272,8 +289,8 @@ export function App() {
             <strong>Offline Fallback Dataset Active</strong>
             <p>
               {fallbackReason
-                ? `${fallbackReason} Displaying bundled sample NEO records.`
-                : 'Unable to reach NASA NeoWs API. Displaying bundled sample NEO records.'}
+                ? `${fallbackReason} Showing bundled reference NEO records.`
+                : 'Unable to reach NASA NeoWs API. Showing bundled reference NEO records.'}
             </p>
           </div>
           <button
@@ -308,6 +325,7 @@ export function App() {
           asteroids={filteredAndSortedAsteroids}
           totalUnfilteredCount={asteroids.length}
           hazardousOnly={hazardousOnly}
+          sortBy={sortBy}
           isLoading={isLoading}
           selectedAsteroidId={selectedAsteroid?.id ?? null}
           onSelectAsteroid={setSelectedAsteroid}
@@ -321,10 +339,10 @@ export function App() {
       />
 
       <footer className="observatory-footer">
-        <span>Source: NASA NeoWs API (/neo/rest/v1/feed)</span>
+        <span>Data source: NASA NeoWs REST API (/neo/rest/v1/feed)</span>
         <span>
           {fetchedAt
-            ? `Last sync: ${new Date(fetchedAt).toLocaleString('en-US', {
+            ? `Last sync ${new Date(fetchedAt).toLocaleString('en-US', {
                 dateStyle: 'medium',
                 timeStyle: 'short',
               })}`

@@ -1,10 +1,12 @@
 import type { Asteroid } from '../types/neo';
 import { calculateMeanDiameterMeters, kmToLunarDistance } from '../utils/physics';
+import type { AsteroidSortOption } from './ControlBar';
 
 export interface AsteroidTableProps {
   asteroids: Asteroid[];
   totalUnfilteredCount: number;
   hazardousOnly: boolean;
+  sortBy: AsteroidSortOption;
   isLoading: boolean;
   selectedAsteroidId?: string | null;
   onSelectAsteroid: (asteroid: Asteroid) => void;
@@ -27,6 +29,7 @@ export function AsteroidTable({
   asteroids,
   totalUnfilteredCount,
   hazardousOnly,
+  sortBy,
   isLoading,
   selectedAsteroidId,
   onSelectAsteroid,
@@ -34,41 +37,42 @@ export function AsteroidTable({
 }: AsteroidTableProps) {
   if (isLoading) {
     return (
-      <section className="panel" aria-label="Asteroid Catalog" aria-busy="true">
-        <div className="panel-header">
-          <h2 className="panel-title">Close Approach Catalog</h2>
-          <span className="panel-tag">LOADING TELEMETRY</span>
+      <section className="catalog-panel" aria-label="Asteroid Catalog" aria-busy="true">
+        <div className="catalog-header">
+          <div className="catalog-title-group">
+            <h2 className="catalog-title">Close-Approach Ephemeris</h2>
+            <span className="catalog-count">Syncing NASA NeoWs feed...</span>
+          </div>
         </div>
         <div className="loading-state">
           <div className="radar-spinner" aria-hidden="true" />
-          <strong>Acquiring NASA NeoWs Telemetry...</strong>
-          <p>Fetching close-approach trajectories and computing distance metrics.</p>
+          <strong>Querying NASA NeoWs Feed</strong>
+          <p>Retrieving close-approach trajectories and computing lunar distances.</p>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="panel" aria-label="Asteroid Catalog">
-      <div className="panel-header">
-        <div className="panel-title-group">
-          <h2 className="panel-title">Close Approach Catalog</h2>
-          <span className="panel-subtitle">
-            Showing {asteroids.length} of {totalUnfilteredCount} tracked objects
+    <section className="catalog-panel" aria-label="Asteroid Catalog">
+      <div className="catalog-header">
+        <div className="catalog-title-group">
+          <h2 className="catalog-title">Close-Approach Ephemeris</h2>
+          <span className="catalog-count">
+            {asteroids.length} of {totalUnfilteredCount} objects
+            {hazardousOnly ? ' · PHA only' : ''}
           </span>
         </div>
-        <span className="panel-tag">
-          {hazardousOnly ? 'PHA FILTER ACTIVE' : 'ALL OBJECTS'}
-        </span>
+        <span className="catalog-hint">Select any row to inspect orbit &amp; physics</span>
       </div>
 
       {asteroids.length === 0 ? (
         <div className="empty-state">
-          <strong>No matching asteroids found</strong>
+          <strong>No matching objects in this window</strong>
           <p>
             {hazardousOnly
-              ? 'No Potentially Hazardous Asteroids (PHA) were recorded in this date window.'
-              : 'No close-approach events were returned for the selected date range.'}
+              ? 'No Potentially Hazardous Asteroids (PHA) were recorded between these dates.'
+              : 'NASA NeoWs returned no close-approach events for the selected range.'}
           </p>
           {hazardousOnly && onResetFilters && (
             <button
@@ -76,7 +80,7 @@ export function AsteroidTable({
               className="secondary-button"
               onClick={onResetFilters}
             >
-              Show All Asteroids
+              Clear PHA Filter
             </button>
           )}
         </div>
@@ -85,18 +89,18 @@ export function AsteroidTable({
           <table className="neo-table">
             <thead>
               <tr>
-                <th scope="col">Object / Approach</th>
+                <th scope="col">Designation / Approach (UTC)</th>
                 <th scope="col" className="align-right">
-                  Est. Diameter (m)
+                  Est. Diameter{sortBy === 'largest' ? ' ↓' : ''}
                 </th>
                 <th scope="col" className="align-right">
-                  Velocity (km/s)
+                  Rel. Velocity{sortBy === 'fastest' ? ' ↓' : ''}
                 </th>
                 <th scope="col" className="align-right">
-                  Miss Distance (LD / km)
+                  Miss Distance{sortBy === 'closest' ? ' ↑' : ''}
                 </th>
                 <th scope="col" className="align-right">
-                  Hazard Status
+                  Classification
                 </th>
               </tr>
             </thead>
@@ -159,8 +163,7 @@ export function AsteroidTable({
                           {approach?.close_approach_date_full ??
                             approach?.close_approach_date ??
                             'Date unavailable'}{' '}
-                          UTC · H {asteroid.absolute_magnitude_h.toFixed(2)} · Click to
-                          inspect
+                          · H {asteroid.absolute_magnitude_h.toFixed(2)}
                         </span>
                       </div>
                     </td>
@@ -168,7 +171,7 @@ export function AsteroidTable({
                     <td className="align-right mono-cell">
                       <div className="cell-primary">{formatMeters(meanDiameter)}</div>
                       <div className="cell-sub">
-                        {formatMeters(estimated_diameter_min)} –{' '}
+                        {formatMeters(estimated_diameter_min)}–
                         {formatMeters(estimated_diameter_max)}
                       </div>
                     </td>
@@ -187,7 +190,7 @@ export function AsteroidTable({
                     </td>
 
                     <td className="align-right mono-cell">
-                      <div className="cell-primary cell-primary--cyan">
+                      <div className="cell-primary cell-primary--accent">
                         {Number.isFinite(missDistanceLd)
                           ? `${missDistanceLd.toFixed(2)} LD`
                           : '—'}
@@ -200,16 +203,14 @@ export function AsteroidTable({
                     </td>
 
                     <td className="align-right">
-                      <span
-                        className={`hazard-badge ${
-                          isHazardous
-                            ? 'hazard-badge--danger'
-                            : 'hazard-badge--safe'
-                        }`}
-                      >
-                        <span className="hazard-dot" aria-hidden="true" />
-                        {isHazardous ? 'HAZARDOUS' : 'NOMINAL'}
-                      </span>
+                      {isHazardous ? (
+                        <span className="hazard-badge hazard-badge--danger">
+                          <span className="hazard-dot" aria-hidden="true" />
+                          PHA
+                        </span>
+                      ) : (
+                        <span className="hazard-nominal">Nominal</span>
+                      )}
                     </td>
                   </tr>
                 );
